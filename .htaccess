@@ -1,0 +1,39 @@
+Options -Indexes
+ServerSignature Off
+
+# Deny direct access to sensitive files
+<FilesMatch "\.(sql|md|log|env|sh|bak|cfg)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to PHP files in config/models/controllers/auth
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /tms/
+
+    # Block direct access to backend folders
+    RewriteRule ^(config|models|controllers|auth)/.*\.php$ - [F,L]
+
+    # Serve existing files/directories directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# PHP settings
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_value upload_max_filesize 5M
+    php_value post_max_size 8M
+    php_value session.cookie_httponly 1
+    php_value session.use_strict_mode 1
+</IfModule>
